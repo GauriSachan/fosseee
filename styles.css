@@ -386,6 +386,11 @@ body {
   border-bottom: 1px solid rgba(255, 255, 255, 0.10);
 }
 
+.codePanel__actions {
+  display: flex;
+  gap: 8px;
+}
+
 .codePanel__title {
   font-weight: 700;
 }

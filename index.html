@@ -138,7 +138,10 @@
         <div id="codePanel" class="codePanel is-hidden" aria-label="Generated code">
           <div class="codePanel__header">
             <div class="codePanel__title">Generated Arduino Code</div>
-            <button id="btnCopy" class="btn btn--ghost" type="button">Copy</button>
+            <div class="codePanel__actions">
+              <button id="btnDownload" class="btn btn--ghost" type="button">Download .ino</button>
+              <button id="btnCopy" class="btn btn--ghost" type="button">Copy</button>
+            </div>
           </div>
           <textarea id="codeText" class="codePanel__text" spellcheck="false" readonly></textarea>
         </div>

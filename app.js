@@ -10,6 +10,7 @@ const btnStart = document.getElementById('btnStart');
 const btnStop = document.getElementById('btnStop');
 const btnClear = document.getElementById('btnClear');
 const btnCopy = document.getElementById('btnCopy');
+const btnDownload = document.getElementById('btnDownload');
 
 /** Digital pins 2–13 (Arduino Uno). */
 const DIGITAL_PINS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
@@ -50,6 +51,28 @@ btnCopy.addEventListener('click', async () => {
   } catch {
     showToast('Copy failed (browser blocked clipboard).');
   }
+});
+
+// Auto-download Arduino code when button is clicked
+btnDownload.addEventListener('click', () => {
+  const code = codeText.value;
+  if (!code || code.includes('Drag components')) {
+    showToast('Add components to generate code first.');
+    return;
+  }
+  
+  // Create blob and download
+  const blob = new Blob([code], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'arduino_circuit.ino';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  
+  showToast('Downloaded arduino_circuit.ino');
 });
 
 // ----- Task 2: Pin configuration (Dynamic) -----
@@ -1045,3 +1068,6 @@ function clearAll() {
 renderPinConfigPanel();
 refreshGeneratedCode();
 refreshWiring();
+
+// Show code panel by default to display auto-generated Arduino code
+setView('code');
