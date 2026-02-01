@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arduino Circuit Builder (Wokwi Elements)</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <!-- Wokwi Elements (presentation-only web components) with CDN fallback -->
+    <script type="module">
+      const VERSION = '0.48.3';
+      const sources = [
+        `https://unpkg.com/@wokwi/elements@${VERSION}/dist/wokwi-elements.bundle.min.js`,
+        `https://cdn.jsdelivr.net/npm/@wokwi/elements@${VERSION}/dist/wokwi-elements.bundle.min.js`,
+      ];
+
+      async function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.type = 'module';
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      (async () => {
+        for (const src of sources) {
+          try {
+            await loadScript(src);
+            break;
+          } catch {
+            // try next source
+          }
+        }
+
+        // If elements still not available, show a visible warning.
+        setTimeout(() => {
+          if (!customElements.get('wokwi-arduino-uno')) {
+            const banner = document.createElement('div');
+            banner.style.position = 'fixed';
+            banner.style.left = '12px';
+            banner.style.right = '12px';
+            banner.style.bottom = '12px';
+            banner.style.zIndex = '9999';
+            banner.style.padding = '12px 14px';
+            banner.style.borderRadius = '14px';
+            banner.style.border = '1px solid rgba(255,255,255,0.18)';
+            banner.style.background = 'rgba(255,77,109,0.18)';
+            banner.style.backdropFilter = 'blur(10px)';
+            banner.style.color = '#e8ecff';
+            banner.style.fontFamily =
+              'ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif';
+            banner.innerHTML =
+              '<b>Wokwi Elements failed to load.</b> Check your internet connection, then refresh. If you are on a restricted network, try a different connection.';
+            document.body.appendChild(banner);
+          }
+        }, 2500);
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar__left">
+        <div class="brand">Arduino Circuit Builder</div>
+      </div>
+      <div class="topbar__right">
+        <div class="segmented" role="tablist" aria-label="View mode">
+          <button id="btnComponentsView" class="segmented__btn is-active" type="button" role="tab">
+            Components
+          </button>
+          <button id="btnCodeView" class="segmented__btn" type="button" role="tab">
+            Code
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="palette" aria-label="Component palette">
+        <h2 class="palette__title">Palette</h2>
+        <p class="palette__hint">Drag into the canvas.</p>
+
+        <div class="palette__list">
+          <div class="palette__item" draggable="true" data-part="uno">
+            <div class="palette__itemLabel">Arduino Uno</div>
+            <div class="palette__preview">
+              <wokwi-arduino-uno style="transform: scale(0.35); transform-origin: top left"></wokwi-arduino-uno>
+            </div>
+          </div>
+
+          <div class="palette__item" draggable="true" data-part="led">
+            <div class="palette__itemLabel">LED</div>
+            <div class="palette__preview">
+              <wokwi-led color="red" label="" style="transform: scale(1.2); transform-origin: center"></wokwi-led>
+            </div>
+          </div>
+
+          <div class="palette__item" draggable="true" data-part="button">
+            <div class="palette__itemLabel">Push Button</div>
+            <div class="palette__preview">
+              <wokwi-pushbutton color="red" label="" style="transform: scale(0.9); transform-origin: center"></wokwi-pushbutton>
+            </div>
+          </div>
+        </div>
+
+        <div class="palette__info palette__pins" aria-label="Pin configuration">
+          <div class="palette__infoTitle">Pin configuration (Arduino Uno D2–D13)</div>
+          <p class="palette__pinsHint">One pin per component. Change below to reassign.</p>
+          <div class="pinRow">
+            <label class="pinRow__label" for="pinConfigLed">LED →</label>
+            <select id="pinConfigLed" class="pinSelect" aria-label="LED digital pin"></select>
+          </div>
+          <div class="pinRow">
+            <label class="pinRow__label" for="pinConfigButton">Button →</label>
+            <select id="pinConfigButton" class="pinSelect" aria-label="Button digital pin"></select>
+          </div>
+        </div>
+      </aside>
+
+      <section class="work">
+        <div class="canvasHeader">
+          <div class="canvasHeader__title">Canvas</div>
+          <div class="canvasHeader__actions">
+            <button id="btnClear" class="btn btn--ghost" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div id="canvas" class="canvas" aria-label="Working canvas">
+          <svg id="wires" class="wires" aria-hidden="true"></svg>
+          <div class="canvas__overlay">
+            <button id="btnStart" class="btn btn--primary" type="button">Start</button>
+            <button id="btnStop" class="btn btn--danger" type="button" disabled>Stop</button>
+          </div>
+          <div id="toast" class="toast" aria-live="polite"></div>
+        </div>
+
+        <div id="codePanel" class="codePanel is-hidden" aria-label="Generated code">
+          <div class="codePanel__header">
+            <div class="codePanel__title">Generated Arduino Code</div>
+            <button id="btnCopy" class="btn btn--ghost" type="button">Copy</button>
+          </div>
+          <textarea id="codeText" class="codePanel__text" spellcheck="false" readonly></textarea>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
